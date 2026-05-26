@@ -1,0 +1,86 @@
+Task 1.1
+
+    Systematic patterns:
+
+        Stepping Model
+            - As r increases, change in spike raster density becomes sharper and more uniform
+            because r is inversely linked to variance of jump time
+            - As r decreases, sharp vertical wall disappears and density change is blurred across trials
+            - As Rh_base -> Rh_jump, density boundary fades entirely and process becomes stationary Poisson
+
+        Ramping Model
+            - Changing Rh alone does not impact general trajectory shape, only limits on either end
+            - Increasing beta means trajectories reach Rh more quickly for a given sigma
+            - Increasing sigma means trajectories are more random
+            - Consistency of times at which trajectory reaches Rh is affected by ratio between beta and sigma
+            larger beta/sigma means more consistent
+
+Task 1.2
+
+    PSTH fluctuations
+        Step:
+            - plot has y = 4095.56 * x^-1.02
+            - this means fluctuations scale as 1/N
+        Ramp:
+            - plot has y = 2560.49 * x^-0.98
+            - this means fluctuations also scale as 1/N
+
+    Choosing parameters to match PSTH plots:
+    The PSTH of stepping model approaches a step signal as r increases, the is because the variance of step
+    time decreases in this case and so the average builds up to reinforce the signature step of the signal.
+    As r decreases, the variance of the step time grows and so the average produces something resembling a
+    linear trend as is observed in the PSTH of the ramping model. The PSTH of the ramping model is as such
+    because the averaging effectively filters out noise.
+    To make the PSTH of the stepping model match the ramping model PSTH, m should be chosen such that it
+    models the ramping behaviour. With beta=0.5, we expect r_t to reach halfway between R_base and R_h in
+    the time period. This is modeled through m by setting it such that we expect a transition from R_base
+    to R_h at the end of the time period - as such it is likely about half of trials will transition in the 
+    time period and half won't which will leave the average halfway between R_base and R_h.
+
+Task 1.3
+
+    Fano Factor variation:
+
+        Ramping Model:
+            - As sigma increases, as does Fano Factor throughout trial, since greater noise increases
+            variance acros trials drastically
+            - As beta increases, for fixed sigma, would expect fano factor to peak and for peak to move
+            earlier in trial as neuron saturation is reached earlier, at which point variance across 
+            trials should reduce.
+            - Variance across trials is introduced by sigma, while mean is systematically affected by beta.
+            If beta is larger, this means mean rises more rapidly, pulling fano factor down towards 1. If
+            sigma is larger, this means variance across trials rises more rapidly, pulling fano factor up
+            away from 1.
+            - Key considerations are ratio of beta to sigma, and how quickly neuron will reach saturation,
+            at which point sigma stops affecting trial so fano factor decreases to 1.
+            - For varying sigma, if sigma gets larger enough, the FF will see an early peak then decreases
+            since the neurons will saturate and hence reduce variance.
+            - As x0 increases, FF rise is dampened as it increases mean without affecting variance across
+            trials.
+        
+        Stepping Model:
+            - FF should see a peak around average stepping time, it will decrease towards 1 on either side
+            of this peak. This is because either side of the step, variance across trials should only be
+            driven by the Poisson firing mechanism, but since step time varies, the variance across trials
+            throughout the stepping region will be large and so will pull the FF upwards.
+            - Varying m affects the location of the peak. It also affects the shape. With r fixed, the variance
+            of stepping times actually increases throughout the trial, hence why peaks in fano factor get wider
+            with greater m.
+            - Varying r affects the size of the stepping region and so affects the width and strength of the
+            peak. As r decreases, trial consistency drops and so variance is diluted over a larger region.
+            - Height of peak is affected in both cases due to window smoothing. When variance of stepping time
+            is lower, the smoothing will 'blur' the peak in FF and hence reduce its height.
+            - As x0 increases, the effect of the step is diminished as it is of lower relative magnitude. As
+            such, the variance across trials caused by the step is reduced and so FF decreases. Also increases
+            mean which reduces FF. Hence x0 is related directly to the height of the FF peak.
+
+Task 1.4
+
+    Model identification method:
+
+        - Can use scipy.signal to find peaks in fano factor -> likely to then be stepping model.
+        However, neuron saturation can also cause a peak. This can be identified by considering mean
+        spike rate at peak. If it is about halfway between R_base and R_h, model will likely be stepping.
+        If it is almost at R_h, model will likely be ramping.
+        - If x0 is high enough, we do not have the statistical power to distinguish as no meaningful rate
+        transition occurs.

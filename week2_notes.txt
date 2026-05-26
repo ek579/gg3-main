@@ -1,0 +1,24 @@
+Task 2.1
+
+    P( x_{t+1} | x_t ) ~ N ( x_t + beta * dt , sigma^2 * dt )
+
+    but if x_{t+1} is generated less than 0, it is discarded and x_{t+1} = 0
+
+    Simulation comparison parameters:
+        - For beta comparison, betas are [ 0.5 , 1 , 2 ], with sigma=0.2, x0=0.2
+        - For sigma comparison, sigmas are [ 0.04 , 0.4 , 4 ], with beta=0.5, x0=0.2
+        - For x0 comparison, x0s are [ 0 , 0.2 , 0.5 ], with beta=0.5, sigma=0.2
+
+    Notice for small sigma, MC sim gets stuck at x0. This is because for small sigma, the variance of
+    epsilon ( sigma**2 * dt ) is not big enough to allow transitions between states, this is a problem
+    of state resolution - with infinite states, this issue would disappear for all sigma.
+    Model will get stuck if ( sigma * dt ) << ( 0.5 / ( K - 1 ) )
+    Hence sigma << ( 0.5 * T ) / ( K - 1 )
+    For large K, sigma << ( T / 2K )
+    It was found that this means sigma > ( T / 20K ) for no 'sticking'
+
+Task 2.2
+
+    2 state model does not work as it has no memory of history beyond {t-1} and so fails to model the
+    negative binomial distribution which relies on accumulating successes.
+    By choosing a 2-state model, the variance is locked to the mean as ( mean**2 - mean ).
